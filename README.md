@@ -10,6 +10,9 @@ Core requirements complete — backend, frontend, and deployment are all live.
 - **Backend API:** https://mini-property-listing-platform.onrender.com/api
 - **Health check:** https://mini-property-listing-platform.onrender.com/health
 
+### Try it
+On the login page, use **Demo owner** or **Demo renter** to sign in with one click (demo accounts: `demo.owner@example.com` / `DemoOwner2026!` and `demo.user@example.com` / `DemoUser2026!`). All listings by "Selam Homes" are demo data with free-licence photos from Unsplash.
+
 > The backend is hosted on Render's free tier, which spins down after ~15 minutes of inactivity. The first request after idle may take 20–30 seconds to respond while the server wakes up.
 
 ## Tech Stack
@@ -32,13 +35,18 @@ Core requirements complete — backend, frontend, and deployment are all live.
 ## Features
  
 - JWT authentication with role-based access control enforced at the middleware, service, and database level
+- Sign-up can only create Owner or User accounts: the role is checked on the server, so a crafted request can't self-assign Admin
+- Input validation on sign-up (name, email format, 8-72 character password) and case-insensitive email matching
+- Login timing is the same whether or not an email exists, so attackers can't probe for accounts
+- Rate limiting: 20 sign-in/sign-up attempts per 15 minutes per IP, plus a general API limit
+- Security headers via Helmet, a 100 KB request body limit, and clear 400 errors for bad uploads or malformed JSON
 - Property lifecycle: `draft → published → archived`, each transition validated
 - Transactional publish logic — a property can only publish if it exists, belongs to the requester, is still a draft, and has at least one image; all checks and the status update run inside a single Prisma transaction so a failure at any step rolls back cleanly
 - Cloudinary image upload with server-side type and size validation before any upload occurs
 - Soft deletes (`deletedAt`) — archived properties can be permanently removed by their owner; deleted rows are excluded from every query, never actually erased from the database
 - Favorites with a database-level composite unique constraint (`userId` + `propertyId`), preventing duplicates even under race conditions — not just an application-level check
-- Pagination and filtering (location, price range) on the public listing endpoint
-- Server-side rendered public property listing for fast first load and crawlability; client-rendered, protected dashboards for each authenticated role
+- Pagination (capped at 50 per page) and filtering (location, price range) on the public listing endpoint, newest first
+- Server-side rendered public property listing (regenerated every 5 minutes, with a browser fallback while the free API server wakes up) for fast first load and crawlability; client-rendered, protected dashboards for each authenticated role
 - Optimistic UI update on favoriting, with automatic rollback on failure and cache invalidation on settle
 - Consistent, deliberate HTTP status code semantics throughout — including using 404 (not 403) wherever confirming a resource's existence would leak information to someone unauthorized to see it
 
@@ -57,6 +65,13 @@ npm run dev
 ```
 Copy `.env.example` to `.env` and fill in real values before running.
  
+### Demo data
+```bash
+cd backend
+npm run seed
+```
+Adds the two demo accounts and 12 published Ethiopian listings. Safe to run again: existing items are skipped. If Cloudinary is configured, photos are copied into your Cloudinary account.
+
 ### Frontend
 ```bash
 cd frontend

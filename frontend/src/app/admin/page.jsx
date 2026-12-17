@@ -1,6 +1,7 @@
 'use client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '../../lib/api';
+import { formatPrice } from '../../lib/format';
 import { useRequireAuth } from '../../lib/useAuth';
 
 export default function AdminDashboard() {
@@ -79,7 +80,7 @@ export default function AdminDashboard() {
                     <strong>Location:</strong> {p.location}
                   </p>
                   <p style={{ margin: "0.25rem 0 1rem" }}>
-                    <strong>Price:</strong> ${p.price}
+                    <strong>Price:</strong> {formatPrice(p.price)}
                   </p>
                 </div>
 

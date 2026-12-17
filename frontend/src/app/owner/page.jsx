@@ -1,7 +1,8 @@
 'use client'
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { apiFetch } from '../../lib/api'; 
+import { apiFetch } from '../../lib/api';
+import { formatPrice } from '../../lib/format'; 
 import { useRequireAuth } from '../../lib/useAuth';
 
 export default function OwnerDashboard() {
@@ -127,7 +128,7 @@ export default function OwnerDashboard() {
                 >
                     <div>
                     <h2 style={{ margin: '0 0 0.5rem 0' }}>{p.title} — {p.status}</h2>
-                    <p style={{ margin: '0 0 1rem 0', color: '#666' }}>{p.location} — ${p.price}</p>
+                    <p style={{ margin: '0 0 1rem 0', color: '#666' }}>{p.location} — {formatPrice(p.price)}</p>
                     {p.status === 'DRAFT' && (
                         <>
                             <label className="file-upload">

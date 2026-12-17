@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '../../lib/api';
+import { formatPrice } from '../../lib/format';
 import { useRequireAuth } from '../../lib/useAuth';
 
 export default function UserDashboard() {
@@ -204,7 +205,7 @@ export default function UserDashboard() {
                                             <h3 style={{ margin: '0 0 0.5rem 0' }}>{property.title}</h3>
                                             <p style={{ margin: '0 0 0.5rem 0', color: '#666' }}>{property.location}</p>
                                         </div>
-                                        <p style={{ margin: '0', fontWeight: 'bold' }}>${property.price}</p>
+                                        <p style={{ margin: '0', fontWeight: 'bold' }}>{formatPrice(property.price)}</p>
                                     </div>
                                 </div>
                             );
@@ -257,7 +258,7 @@ export default function UserDashboard() {
                             </div>
                             <div style={{ flex: 1 }}>
                                 <h3 style={{ margin: '0 0 0.25rem 0', fontSize: '1rem' }}>{fav.property?.title || 'Unknown Title'}</h3>
-                                <p style={{ margin: '0', fontSize: '0.85rem', color: '#666' }}>{fav.property?.location} - ${fav.property?.price}</p>
+                                <p style={{ margin: '0', fontSize: '0.85rem', color: '#666' }}>{fav.property?.location} - {formatPrice(fav.property?.price)}</p>
                             </div>
                             <button 
                                 onClick={() => toggleFavoriteMutation.mutate({ propertyId: fav.propertyId, currentlyFav: true })}

@@ -2,8 +2,8 @@ const { PropertyStatus } = require('@prisma/client');
 const prisma = require('../config/prisma');
 
 async function getPublishedProperties({ page = 1, limit = 10, location, minPrice, maxPrice }) {
-    const pageNum = Number(page) || 1;
-    const limitNum = Number(limit) || 10;
+    const pageNum = Math.max(1, Math.floor(Number(page)) || 1);
+    const limitNum = Math.min(50, Math.max(1, Math.floor(Number(limit)) || 10));
 
     const where = {
         status: PropertyStatus.PUBLISHED,
@@ -18,8 +18,9 @@ async function getPublishedProperties({ page = 1, limit = 10, location, minPrice
             where,
             skip: (pageNum - 1) * limitNum,
             take: limitNum,
+            orderBy: { createdAt: 'desc' },
             include: {
-                images: true,
+                images: { orderBy: { createdAt: 'asc' } },
             },
         }),
         prisma.property.count({ where }),

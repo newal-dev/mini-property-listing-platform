@@ -1,85 +1,39 @@
-'use client';
-import { useState, useEffect } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiFetch } from '../lib/api';
+import Listings from './Listings';
 
-const btnStyle = (isFav) => ({
-  border: '2px solid #000', borderRadius: '6px', padding: '0.5rem 1rem', fontSize: '0.85rem',
-  backgroundColor: isFav ? '#000' : 'transparent', color: isFav ? '#fff' : '#000',
-  fontWeight: 'bold', cursor: 'pointer', transition: 'all 0.15s'
-});
+// The first page of listings is rendered on the server and refreshed every 5 minutes,
+// so visitors and search engines get real content immediately.
+export const revalidate = 300;
 
-export default function HomePage() {
-  const [properties, setProperties] = useState([]);
-  const queryClient = useQueryClient();
-  const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+const PAGE_SIZE = 9;
 
-  useEffect(() => {
-    apiFetch('/properties').then((d) => setProperties(d?.properties || []));
-  }, []);
+async function getInitialListings() {
+    try {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/properties?page=1&limit=${PAGE_SIZE}`, {
+            next: { revalidate },
+            // The free API server can be asleep; don't hold the page hostage while it wakes.
+            signal: AbortSignal.timeout(8000),
+        });
+        if (!res.ok) return null;
+        return await res.json();
+    } catch {
+        return null; // The browser will fetch the listings instead.
+    }
+}
 
-  useQuery({
-    queryKey: ['favorites'],
-    queryFn: () => apiFetch('/favorites', { headers: { Authorization: `Bearer ${token}` } })
-      .then(res => (res || []).map(f => f.propertyId || f.id || f)),
-    enabled: !!token,
-    initialData: [],
-  });
+export default async function HomePage() {
+    const initial = await getInitialListings();
 
-  const favorites = queryClient.getQueryData(['favorites']) || [];
-
-  const toggleFav = useMutation({
-    mutationFn: async (id) => {
-      const isFav = favorites.includes(id);
-      return apiFetch(`/favorites/${id}`, { method: isFav ? 'DELETE' : 'POST', headers: { Authorization: `Bearer ${token}` } });
-    },
-    onMutate: async (id) => {
-      await queryClient.cancelQueries({ queryKey: ['favorites'] });
-      const prev = queryClient.getQueryData(['favorites']) || [];
-      queryClient.setQueryData(['favorites'], prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
-      return { prev };
-    },
-    onError: (_, __, ctx) => queryClient.setQueryData(['favorites'], ctx?.prev),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ['favorites'] }),
-  });
-
-  return (
-    <main style={{ maxWidth: '800px', margin: '2rem auto', padding: '0 2rem', fontFamily: 'Arial' }}>
-      <h1 style={{ marginBottom: '2rem', fontSize: '2rem', fontWeight: '800' }}>Available Properties</h1>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-        {properties.map((p) => {
-          const isFav = favorites.includes(p.id);
-          const img = p.images?.[0]?.url;
-          return (
-            <div key={p.id} style={{ border: '1px solid #e4e4e7', borderRadius: '12px', padding: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1.5rem', backgroundColor: '#fff' }}>
-              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: '700' }}>{p.title}</h2>
-                <div style={{ color: '#52525b', fontSize: '0.9rem' }}>
-                  <p style={{ margin: '0.25rem 0' }}><strong>Location:</strong> {p.location}</p>
-                  <p style={{ margin: '0.25rem 0 1rem' }}><strong>Price:</strong> ${p.price}</p>
-                </div>
-                <div>
-                  {token ? (
-                    <button 
-                      onClick={() => toggleFav.mutate(p.id)} 
-                      style={btnStyle(isFav)}
-                      onMouseOver={e => e.currentTarget.style.backgroundColor = isFav ? '#27272a' : '#000'}
-                      onMouseOut={e => e.currentTarget.style.backgroundColor = isFav ? '#000' : 'transparent'}
-                    >
-                      {isFav ? '❤️ Favorited' : '🤍 Favorite'}
-                    </button>
-                  ) : (
-                    <span style={{ fontSize: '0.8rem', color: '#71717a', fontStyle: 'italic' }}>Log in to save favorites</span>
-                  )}
-                </div>
-              </div>
-              <div style={{ width: '130px', height: '130px', borderRadius: '8px', overflow: 'hidden', border: '1px solid #e4e4e7', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#f4f4f5', flexShrink: 0 }}>
-                {img ? <img src={img} alt={p.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <span style={{ fontSize: '0.8rem', color: '#a1a1aa', fontWeight: '600' }}>No Image</span>}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </main>
-  );
+    return (
+        <main className="mx-auto max-w-6xl px-5 py-10">
+            <header className="mb-8">
+                <p className="text-sm font-semibold uppercase tracking-wide text-emerald-700">Homes and spaces across Ethiopia</p>
+                <h1 className="mt-2 text-3xl font-extrabold text-zinc-900 sm:text-4xl">Find your next place</h1>
+                <p className="mt-3 max-w-2xl text-zinc-600">
+                    Browse apartments, villas and commercial spaces from verified owners. Sign in to save favourites,
+                    or list your own property as an owner.
+                </p>
+            </header>
+            <Listings initial={initial} pageSize={PAGE_SIZE} />
+        </main>
+    );
 }
