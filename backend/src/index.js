@@ -60,7 +60,7 @@ app.get('/', (req, res) => {
     status: 'ok',
     listings: '/api/properties',
     health: '/health',
-    website: 'https://mini-property-listing-platform-khnu.vercel.app/',
+    website: 'https://mini-property-listing-platform.vercel.app/',
   });
 });
 
