@@ -53,6 +53,17 @@ const apiLimiter = rateLimit({
   message: { error: 'Too many requests. Please slow down.' },
 });
 
+// The API has no web page of its own; point visitors to the useful routes.
+app.get('/', (req, res) => {
+  res.json({
+    name: 'Property Listing API',
+    status: 'ok',
+    listings: '/api/properties',
+    health: '/health',
+    website: 'https://mini-property-listing-platform-khnu.vercel.app/',
+  });
+});
+
 app.get('/health', (req,res)=>{
     res.status(200).json({ status: 'ok' });
 });

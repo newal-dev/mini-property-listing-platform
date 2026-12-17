@@ -7,8 +7,8 @@ Core requirements complete — backend, frontend, and deployment are all live.
 
 ## Live URLs
 - **Frontend:** https://mini-property-listing-platform-khnu.vercel.app/
-- **Backend API:** https://mini-property-listing-platform.onrender.com/api
-- **Health check:** https://mini-property-listing-platform.onrender.com/health
+- **Backend API:** https://property-listing-api-zvfh.onrender.com/api
+- **Health check:** https://property-listing-api-zvfh.onrender.com/health
 
 ### Try it
 On the login page, use **Demo owner** or **Demo renter** to sign in with one click (demo accounts: `demo.owner@example.com` / `DemoOwner2026!` and `demo.user@example.com` / `DemoUser2026!`). All listings by "Selam Homes" are demo data with free-licence photos from Unsplash.
